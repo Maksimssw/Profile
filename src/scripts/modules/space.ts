@@ -31,10 +31,20 @@ export function loadModel(onReady?: () => void) {
       }
     })
 
-    scene.add(model)
+    // Pin the galaxy's visual center to the rotation pivot so idle spin
+    // rotates it in place instead of orbiting an off-center origin.
+    model.updateMatrixWorld(true)
+    const bbox = new THREE.Box3().setFromObject(model)
+    const center = new THREE.Vector3()
+    bbox.getCenter(center)
+    model.position.sub(center)
+
+    const pivot = new THREE.Group()
+    pivot.add(model)
+    scene.add(pivot)
 
     onReady?.()
-    playGalaxyIntro(model, camera)
+    playGalaxyIntro(pivot, camera)
   })
 }
 

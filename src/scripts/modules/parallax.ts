@@ -1,12 +1,11 @@
 import * as THREE from 'three'
 import gsap from 'gsap'
 
-// Mouse-driven drift on the model. Idle spin keeps mutating rotation.y,
-// so we only touch rotation.x (tilt) and position — no conflict.
+// Mouse-driven tilt only — the model never translates, so it stays perfectly
+// anchored. Idle spin owns rotation.y, so we only touch rotation.x and .z.
 export function enableParallax(model: THREE.Group) {
   const baseRotX = model.rotation.x
-  const baseX = model.position.x
-  const baseY = model.position.y
+  const baseRotZ = model.rotation.z
 
   const onMove = (e: MouseEvent) => {
     const nx = (e.clientX / window.innerWidth) * 2 - 1   // -1 .. 1
@@ -14,14 +13,7 @@ export function enableParallax(model: THREE.Group) {
 
     gsap.to(model.rotation, {
       x: baseRotX + ny * 0.1,
-      duration: 1.4,
-      ease: 'power2.out',
-      overwrite: 'auto',
-    })
-
-    gsap.to(model.position, {
-      x: baseX + nx * 0.4,
-      y: baseY - ny * 0.3,
+      z: baseRotZ + nx * 0.06,
       duration: 1.4,
       ease: 'power2.out',
       overwrite: 'auto',

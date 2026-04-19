@@ -21,6 +21,7 @@ export function playGalaxyIntro(model: THREE.Group, camera: THREE.Camera) {
   const tl = gsap.timeline({
     delay: 0, // let loader fade out first
     onComplete: () => {
+      startIdleSpin(model)
       enableParallax(model)
     },
   })
@@ -43,4 +44,18 @@ export function playGalaxyIntro(model: THREE.Group, camera: THREE.Camera) {
   }, 0.8)
 
   return tl
+}
+
+// Slow, continuous life-like spin on the galactic plane.
+// Driven by gsap.ticker (per-frame increment) so it cannot be killed by
+// parallax tweens, cannot "unwind" between repeats, and never translates
+// the model — rotation.y is kept bounded to [0, 2π) to avoid float drift.
+const TWO_PI = Math.PI * 2
+const SPIN_SPEED = TWO_PI / 80 // radians per second — ~80s per full revolution
+
+function startIdleSpin(model: THREE.Group) {
+  const tick = (_time: number, deltaTime: number) => {
+    model.rotation.y = (model.rotation.y + SPIN_SPEED * deltaTime / 1000) % TWO_PI
+  }
+  gsap.ticker.add(tick)
 }
